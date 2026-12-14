@@ -56,7 +56,7 @@ class GridFieldReindexElasticaButton implements GridField_HTMLProvider, GridFiel
 
     public function handleAction(GridField $gridField, $actionName, $arguments, $data)
     {
-        if ($service = Injector::inst()->get('SilverStripe\Elastica\ElasticaService')) {
+        if ($service = Injector::inst()->get('Violet88\Elastica\Services\ElasticaService')) {
             // if (class_exists('Translatable')) {
             //     Translatable::disable_locale_filter();
             // }

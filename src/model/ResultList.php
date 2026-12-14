@@ -7,7 +7,7 @@ use Elastica\Index;
 use Elastica\Query;
 use Elastica\Search;
 use SilverStripe\ORM\SS_List;
-use  SilverStripe\ORM\Limitable;
+use SilverStripe\ORM\Limitable;
 use SilverStripe\ORM\ArrayList;
 use SilverStripe\View\ViewableData;
 
@@ -29,6 +29,7 @@ class ResultList extends ViewableData implements SS_List, Limitable {
 
 	public function __clone() {
 		$this->query = clone $this->query;
+		$this->search = null;
 	}
 
 	/**
@@ -73,14 +74,16 @@ class ResultList extends ViewableData implements SS_List, Limitable {
 		return $this->getSearch()->getResults();
 	}
 
-	public function getIterator() {
+	public function getIterator(): \Traversable {
 		return new \ArrayIterator($this->toArray());
 	}
 
-	public function limit($limit, $offset = 0) {
+	public function limit(?int $length, int $offset = 0): Limitable {
 		$list = clone $this;
 
-		$list->getQuery()->setSize($limit);
+		if ($length !== null) {
+			$list->getQuery()->setSize($length);
+		}
 		$list->getQuery()->setFrom($offset);
 
 		return $list;
@@ -178,7 +181,7 @@ class ResultList extends ViewableData implements SS_List, Limitable {
 		return $this->toArrayList()->each($callback);
 	}
 
-	public function count() {
+	public function count(): int {
 		return count($this->toArray());
 	}
 
@@ -211,28 +214,28 @@ class ResultList extends ViewableData implements SS_List, Limitable {
 	/**
 	 * @ignore
 	 */
-	public function offsetExists($offset) {
+	public function offsetExists(mixed $offset): bool {
 		throw new \Exception();
 	}
 
 	/**
 	 * @ignore
 	 */
-	public function offsetGet($offset) {
+	public function offsetGet(mixed $offset): mixed {
 		throw new \Exception();
 	}
 
 	/**
 	 * @ignore
 	 */
-	public function offsetSet($offset, $value) {
+	public function offsetSet(mixed $offset, mixed $value): void {
 		throw new \Exception();
 	}
 
 	/**
 	 * @ignore
 	 */
-	public function offsetUnset($offset) {
+	public function offsetUnset(mixed $offset): void {
 		throw new \Exception();
 	}
 

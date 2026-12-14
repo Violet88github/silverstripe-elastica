@@ -4,14 +4,14 @@ namespace Violet88\Elastica\Extensions;
 
 use Elastica\Document;
 use Elastica\Mapping;
-use SilverStripe\ORM\DataExtension;
+use SilverStripe\Core\Extension;
 use SilverStripe\ORM\DataObject;
 use Violet88\Elastica\Services\ElasticaService;
 
 /**
  * Adds elastic search integration to a data object.
  */
-class Searchable extends DataExtension {
+class Searchable extends Extension {
 
 	public static $mappings = array(
 		'Boolean'     => 'boolean',
@@ -39,7 +39,7 @@ class Searchable extends DataExtension {
 	 * @return string
 	 */
 	public function getElasticaType() {
-		return $this->owner->baseClass();
+		return $this->getOwner()->baseClass();
 	}
 
 	/**
@@ -48,8 +48,8 @@ class Searchable extends DataExtension {
 	 * @return array
 	 */
 	public function getElasticaFields() {
-        $db = DataObject::getSchema()->databaseFields($this->owner);
-		$fields = $this->owner->searchableFields();
+        $db = DataObject::getSchema()->databaseFields($this->getOwner());
+		$fields = $this->getOwner()->searchableFields();
 		$result = array();
 
 		foreach ($fields as $name => $params) {
@@ -89,20 +89,20 @@ class Searchable extends DataExtension {
 	public function getElasticaDocument() {
 		$fields = array();
 
-		foreach ($this->owner->getElasticaFields() as $field => $config) {
-			$fields[$field] = $this->owner->$field;
+		foreach ($this->getOwner()->getElasticaFields() as $field => $config) {
+			$fields[$field] = $this->getOwner()->$field;
 		}
-        $fields['type'] = $this->owner->getClassName();
-        $fields['id'] = $this->owner->ID;
+        $fields['type'] = $this->getOwner()->getClassName();
+        $fields['id'] = $this->getOwner()->ID;
 
-		return new Document($this->owner->getClassName().$this->owner->ID, $fields);
+		return new Document($this->getOwner()->getClassName().$this->getOwner()->ID, $fields);
 	}
 
 	/**
 	 * Updates the record in the search index.
 	 */
 	public function onAfterWrite() {
-		$this->service->index($this->owner);
+		$this->service->index($this->getOwner());
 	}
 
 	/**
@@ -110,7 +110,7 @@ class Searchable extends DataExtension {
 	 */
 	public function onAfterDelete() {
 		try {
-			$this->service->remove($this->owner);
+			$this->service->remove($this->getOwner());
 		} catch (\Elastica\Exception\NotFoundException $e) { }
 	}
 }
