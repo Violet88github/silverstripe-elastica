@@ -61,7 +61,7 @@ class ElasticaService {
 	 * @param \Elastica\Query|string|array $query
 	 * @return ResultList
 	 */
-	public function search($query, $type = NULL, array $sort = NULL) {
+	public function search($query, $type = NULL, ?array $sort = null) {
 		$searchQuery = Query::create($query);
 
 		if($sort) {
