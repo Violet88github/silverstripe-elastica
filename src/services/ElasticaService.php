@@ -5,6 +5,7 @@ namespace Violet88\Elastica\Services;
 use Elastica\Client;
 use Elastica\Query;
 use SilverStripe\Core\ClassInfo;
+use SilverStripe\Versioned\Versioned;
 use Violet88\Elastica\model\ResultList;
 
 /**
@@ -193,10 +194,21 @@ class ElasticaService {
 		$this->getIndex()->refresh();
 		$this->startBulkIndex();
 
-		foreach ($this->getIndexedClasses() as $class) {
-			foreach ($class::get() as $record) {
-				$this->index($record);
+		$reindex = function () {
+			foreach ($this->getIndexedClasses() as $class) {
+				foreach ($class::get() as $record) {
+					$this->index($record);
+				}
 			}
+		};
+
+		if (class_exists(Versioned::class)) {
+			Versioned::withVersionedMode(function () use ($reindex) {
+				Versioned::set_stage(Versioned::LIVE);
+				$reindex();
+			});
+		} else {
+			$reindex();
 		}
 
 		$this->endBulkIndex();

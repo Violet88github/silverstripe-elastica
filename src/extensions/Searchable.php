@@ -6,6 +6,7 @@ use Elastica\Document;
 use Elastica\Mapping;
 use SilverStripe\Core\Extension;
 use SilverStripe\ORM\DataObject;
+use SilverStripe\Versioned\Versioned;
 use Violet88\Elastica\Services\ElasticaService;
 
 /**
@@ -102,13 +103,45 @@ class Searchable extends Extension {
 	 * Updates the record in the search index.
 	 */
 	public function onAfterWrite() {
+		if ($this->isStaged()) {
+			return;
+		}
 		$this->service->index($this->getOwner());
+	}
+
+	public function onAfterPublish() {
+		$owner = $this->getOwner();
+		$live = Versioned::get_by_stage(get_class($owner), Versioned::LIVE)->byID($owner->ID);
+		if ($live) {
+			$this->service->index($live);
+		}
+	}
+
+	public function onAfterUnpublish() {
+		$this->removeFromIndex();
+	}
+
+	public function onAfterArchive() {
+		$this->removeFromIndex();
 	}
 
 	/**
 	 * Removes the record from the search index.
 	 */
 	public function onAfterDelete() {
+		if ($this->isStaged()) {
+			return;
+		}
+		$this->removeFromIndex();
+	}
+
+	protected function isStaged() {
+		$owner = $this->getOwner();
+
+		return $owner->hasExtension(Versioned::class) && $owner->hasStages();
+	}
+
+	protected function removeFromIndex() {
 		try {
 			$this->service->remove($this->getOwner());
 		} catch (\Elastica\Exception\NotFoundException $e) { }
