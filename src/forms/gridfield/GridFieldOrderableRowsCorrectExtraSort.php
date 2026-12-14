@@ -26,11 +26,11 @@ class GridFieldOrderableRowsCorrectExtraSort extends GridFieldOrderableRows
                     $sortterm = $this->extraSortFields.', ';
                 }
             }
-            $sortterm = '"'.$this->getSortTable($list).'"."'.$this->getSortField().'", ' . trim($sortterm, ',\ ');
-            if ($list instanceof DataList) {
-                return $list->orderBy($sortterm);
+            if (!$list instanceof DataList) {
+                return $list->sort($this->getSortField());
             }
-            return $list->sort($this->getSortField());
+            $sortterm = '"'.$this->getSortTable($list).'"."'.$this->getSortField().'", ' . trim($sortterm, ',\ ');
+            return $list->orderBy($sortterm);
         } else {
             return $list;
         }
