@@ -6,15 +6,15 @@ namespace Violet88\Elastica\model;
 use Elastica\Index;
 use Elastica\Query;
 use Elastica\Search;
-use SilverStripe\ORM\SS_List;
-use SilverStripe\ORM\Limitable;
-use SilverStripe\ORM\ArrayList;
-use SilverStripe\View\ViewableData;
+use SilverStripe\Model\List\ArrayList;
+use SilverStripe\Model\List\Map;
+use SilverStripe\Model\List\SS_List;
+use SilverStripe\Model\ModelData;
 
 /**
  * A list wrapper around the results from a query. Note that not all operations are implemented.
  */
-class ResultList extends ViewableData implements SS_List, Limitable {
+class ResultList extends ModelData implements SS_List {
 
 	private $index;
 	private $query;
@@ -78,7 +78,7 @@ class ResultList extends ViewableData implements SS_List, Limitable {
 		return new \ArrayIterator($this->toArray());
 	}
 
-	public function limit(?int $length, int $offset = 0): Limitable {
+	public function limit(?int $length, int $offset = 0): SS_List {
 		$list = clone $this;
 
 		if ($length !== null) {
@@ -95,7 +95,7 @@ class ResultList extends ViewableData implements SS_List, Limitable {
 	 *
 	 * @return array DataObject[]
 	 */
-	public function toArray() {
+	public function toArray(): array {
 		$result = array();
 
 		/** @var $found \Elastica\Result[] */
@@ -132,11 +132,11 @@ class ResultList extends ViewableData implements SS_List, Limitable {
 		return $result;
 	}
 
-	public function toArrayList() {
+	public function toArrayList(): ArrayList {
 		return new ArrayList($this->toArray());
 	}
 
-	public function toNestedArray() {
+	public function toNestedArray(): array {
 		$result = array();
 
 		foreach ($this as $record) {
@@ -146,24 +146,26 @@ class ResultList extends ViewableData implements SS_List, Limitable {
 		return $result;
 	}
 
-	public function first() {
+	public function first(): mixed {
 		$found = $this->getResults();
 		if(isset($found[0]) && $item = $found[0]) {
 			$class = $item->getSource()['type'];
 
 			return $class::get()->byID($item->getSource()['id']);
 		}
+
+		return null;
 	}
 
-	public function last() {
-		// TODO: Implement last() method.
+	public function last(): mixed {
+		return $this->toArrayList()->last();
 	}
 
-	public function map($key = 'ID', $title = 'Title') {
+	public function map(string $key = 'ID', string $title = 'Title'): Map {
 		return $this->toArrayList()->map($key, $title);
 	}
 
-	public function column($col = 'ID') {
+	public function column(string $col = 'ID'): array {
 		if($col == 'ID') {
 			$ids = array();
 
@@ -177,8 +179,10 @@ class ResultList extends ViewableData implements SS_List, Limitable {
 		}
 	}
 
-	public function each($callback) {
-		return $this->toArrayList()->each($callback);
+	public function each(callable $callback): SS_List {
+		$this->toArrayList()->each($callback);
+
+		return $this;
 	}
 
 	public function count(): int {
@@ -242,22 +246,74 @@ class ResultList extends ViewableData implements SS_List, Limitable {
 	/**
 	 * @ignore
 	 */
-	public function add($item) {
+	public function add(mixed $item): void {
 		throw new \Exception();
 	}
 
 	/**
 	 * @ignore
 	 */
-	public function remove($item) {
+	public function remove(mixed $item) {
 		throw new \Exception();
 	}
 
 	/**
 	 * @ignore
 	 */
-	public function find($key, $value) {
-		throw new \Exception();
+	public function find(string $key, mixed $value): mixed {
+		return $this->toArrayList()->find($key, $value);
+	}
+
+	public function columnUnique(string $colName = 'ID'): array {
+		return array_values(array_unique($this->column($colName)));
+	}
+
+	public function canFilterBy(string $by): bool {
+		return $this->toArrayList()->canFilterBy($by);
+	}
+
+	public function exists(): bool {
+		return $this->count() > 0;
+	}
+
+	public function filter(...$args): SS_List {
+		return $this->toArrayList()->filter(...$args);
+	}
+
+	public function filterAny(...$args): SS_List {
+		return $this->toArrayList()->filterAny(...$args);
+	}
+
+	public function exclude(...$args): SS_List {
+		return $this->toArrayList()->exclude(...$args);
+	}
+
+	public function excludeAny(...$args): SS_List {
+		return $this->toArrayList()->excludeAny(...$args);
+	}
+
+	public function filterByCallback(callable $callback): SS_List {
+		return $this->toArrayList()->filterByCallback($callback);
+	}
+
+	public function byID(mixed $id): mixed {
+		return $this->toArrayList()->byID($id);
+	}
+
+	public function byIDs(array $ids): SS_List {
+		return $this->toArrayList()->byIDs($ids);
+	}
+
+	public function canSortBy(string $by): bool {
+		return $this->toArrayList()->canSortBy($by);
+	}
+
+	public function sort(...$args): SS_List {
+		return $this->toArrayList()->sort(...$args);
+	}
+
+	public function reverse(): SS_List {
+		return $this->toArrayList()->reverse();
 	}
 
 }

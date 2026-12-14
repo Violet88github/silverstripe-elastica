@@ -3,7 +3,9 @@
 namespace SilverStripe\Elastica\Tasks;
 
 use SilverStripe\Dev\BuildTask;
-use SilverStripe\Control\Director;
+use SilverStripe\PolyExecution\PolyOutput;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
 use Violet88\Elastica\Services\ElasticaService;
 
 /**
@@ -12,9 +14,9 @@ use Violet88\Elastica\Services\ElasticaService;
 class ReindexTask extends BuildTask
 {
 
-	protected $title = 'Elastic Search Reindex';
+	protected string $title = 'Elastic Search Reindex';
 
-	protected $description = 'Refreshes the elastic search index';
+	protected static string $description = 'Refreshes the elastic search index';
 
 	/**
 	 * @var ElasticaService
@@ -27,10 +29,10 @@ class ReindexTask extends BuildTask
 		$this->service = $service;
 	}
 
-	public function run($request)
+	protected function execute(InputInterface $input, PolyOutput $output): int
 	{
-		$message = function ($content) {
-			print(Director::is_cli() ? "$content\n" : "<p>$content</p>");
+		$message = function ($content) use ($output) {
+			$output->writeln($content);
 		};
 
 		$message('Delete the index');
@@ -45,6 +47,8 @@ class ReindexTask extends BuildTask
 		$message('Refreshing the index: You should see a FINISHED msg soon....');
 		$this->service->refresh();
 		$message('Refreshing the index FINISHED!!!');
+
+		return Command::SUCCESS;
 	}
 
 }

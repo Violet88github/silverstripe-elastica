@@ -102,14 +102,14 @@ class Searchable extends Extension {
 	/**
 	 * Updates the record in the search index.
 	 */
-	public function onAfterWrite() {
+	protected function onAfterWrite() {
 		if ($this->isStaged()) {
 			return;
 		}
 		$this->service->index($this->getOwner());
 	}
 
-	public function onAfterPublish() {
+	protected function onAfterPublish() {
 		$owner = $this->getOwner();
 		$live = Versioned::get_by_stage(get_class($owner), Versioned::LIVE)->byID($owner->ID);
 		if ($live) {
@@ -117,18 +117,18 @@ class Searchable extends Extension {
 		}
 	}
 
-	public function onAfterUnpublish() {
+	protected function onAfterUnpublish() {
 		$this->removeFromIndex();
 	}
 
-	public function onAfterArchive() {
+	protected function onAfterArchive() {
 		$this->removeFromIndex();
 	}
 
 	/**
 	 * Removes the record from the search index.
 	 */
-	public function onAfterDelete() {
+	protected function onAfterDelete() {
 		if ($this->isStaged()) {
 			return;
 		}

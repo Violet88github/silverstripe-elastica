@@ -3,7 +3,7 @@
 use SilverStripe\Forms\GridField\GridField;
 use SilverStripe\ORM\DataList;
 use Symbiote\GridFieldExtensions\GridFieldOrderableRows;
-use SilverStripe\ORM\SS_List;
+use SilverStripe\Model\List\SS_List;
 
 class GridFieldOrderableRowsCorrectExtraSort extends GridFieldOrderableRows
 {
