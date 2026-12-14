@@ -1,6 +1,7 @@
 <?php
 
 use SilverStripe\Forms\GridField\GridField;
+use SilverStripe\ORM\DataList;
 use Symbiote\GridFieldExtensions\GridFieldOrderableRows;
 use SilverStripe\ORM\SS_List;
 
@@ -26,7 +27,10 @@ class GridFieldOrderableRowsCorrectExtraSort extends GridFieldOrderableRows
                 }
             }
             $sortterm = '"'.$this->getSortTable($list).'"."'.$this->getSortField().'", ' . trim($sortterm, ',\ ');
-            return $list->orderBy($sortterm);
+            if ($list instanceof DataList) {
+                return $list->orderBy($sortterm);
+            }
+            return $list->sort($this->getSortField());
         } else {
             return $list;
         }
